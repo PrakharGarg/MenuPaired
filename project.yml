@@ -1,0 +1,54 @@
+name: MenuPaired
+options:
+  bundleIdPrefix: com.menupaired
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "15.0"
+
+configs:
+  Debug: debug
+  Release: release
+
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+
+targets:
+  MenuPaired:
+    type: application
+    platform: iOS
+    sources:
+      - path: MenuPaired
+    resources:
+      - path: MenuPaired/Resources/Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.menupaired.app
+        SWIFT_VERSION: "5.9"
+        INFOPLIST_FILE: MenuPaired/Resources/Info.plist
+        DEVELOPMENT_TEAM: ""
+    info:
+      path: MenuPaired/Resources/Info.plist
+      properties:
+        CFBundleName: MenuPaired
+        CFBundleDisplayName: MenuPaired
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSCameraUsageDescription: "MenuPaired needs camera access to photograph your food and wine menus."
+        NSPhotoLibraryUsageDescription: "MenuPaired needs photo library access to select menu images."
+        CLAUDE_API_KEY: "$(CLAUDE_API_KEY)"
+
+  MenuPairedTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: MenuPairedTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.menupaired.tests
+        SWIFT_VERSION: "5.9"
+    dependencies:
+      - target: MenuPaired
