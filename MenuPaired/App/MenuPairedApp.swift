@@ -4,7 +4,7 @@ import SwiftUI
 struct MenuPairedApp: App {
     var body: some Scene {
         WindowGroup {
-            ScanView()
+            HomeView()
         }
     }
 }
