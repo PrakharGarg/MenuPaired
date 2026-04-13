@@ -11,7 +11,7 @@ final class PairingService {
     }
 
     /// Calls the Claude API and returns pairing suggestions for each food item.
-    func getPairings(foodItems: [String], wineItems: [String]) async throws -> [PairingResult] {
+    func getPairings(foodItems: [String], wineItems: [String]) async throws -> PairingResponse {
         let requestBody = buildRequestBody(foodItems: foodItems, wineItems: wineItems)
         let data = try JSONSerialization.data(withJSONObject: requestBody)
 
@@ -44,10 +44,13 @@ final class PairingService {
         You are an expert sommelier. Given a list of food dishes (in the order they will be eaten) \
         and available wines, recommend the best wine pairings for each dish. \
         Always respond with valid JSON only — no markdown, no commentary. \
-        The JSON must be an array matching this schema exactly:
-        [{"dish": "string", "recommendations": [{"name": "string", "reason": "string", "dinnerCourse": "string", "isFlowPick": bool}]}]
+        The JSON must be an object matching this schema exactly:
+        {"tagline": "string", "pairings": [{"dish": "string", "recommendations": [{"name": "string", "reason": "string", "dinnerCourse": "string", "isFlowPick": bool}]}]}
 
         Rules:
+        - "tagline": a single evocative sentence (max 20 words) describing the character or mood of this \
+        specific wine journey — e.g. "A sun-drenched Iberian afternoon, from crisp cava to aged Tempranillo." \
+        It should be unique to the actual dishes and wines selected, never generic.
         - Provide 1-3 recommendations per dish. Only recommend wines from the provided wine list.
         - For "dinnerCourse", use one of: "Aperitif", "First Course", "Second Course", "Main Course", "Cheese Course", "Dessert", or "Any Course".
         - Mark exactly one recommendation per dish as "isFlowPick": true. All others must be "isFlowPick": false.
@@ -82,7 +85,7 @@ final class PairingService {
         ]
     }
 
-    private func parseResponse(_ data: Data) throws -> [PairingResult] {
+    private func parseResponse(_ data: Data) throws -> PairingResponse {
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let content = json["content"] as? [[String: Any]],
               let firstBlock = content.first,
@@ -102,7 +105,7 @@ final class PairingService {
         }
 
         do {
-            return try JSONDecoder().decode([PairingResult].self, from: jsonData)
+            return try JSONDecoder().decode(PairingResponse.self, from: jsonData)
         } catch {
             throw PairingError.decodingError
         }

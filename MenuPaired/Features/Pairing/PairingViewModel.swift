@@ -3,6 +3,7 @@ import Foundation
 @MainActor
 final class PairingViewModel: ObservableObject {
     @Published var pairings: [PairingResult] = []
+    @Published var tagline: String = ""
     @Published var isLoading = true
     @Published var error: String?
 
@@ -13,10 +14,12 @@ final class PairingViewModel: ObservableObject {
         error = nil
 
         do {
-            pairings = try await pairingService.getPairings(
+            let response = try await pairingService.getPairings(
                 foodItems: foodItems,
                 wineItems: wineItems
             )
+            pairings = response.pairings
+            tagline = response.tagline
         } catch {
             self.error = error.localizedDescription
         }

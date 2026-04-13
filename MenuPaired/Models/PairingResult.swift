@@ -3,3 +3,8 @@ struct PairingResult: Codable, Identifiable {
     let dish: String
     let recommendations: [WineRecommendation]
 }
+
+struct PairingResponse: Codable {
+    let tagline: String
+    let pairings: [PairingResult]
+}
